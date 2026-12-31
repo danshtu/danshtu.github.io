@@ -1,72 +1,197 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-jost), "Century Gothic", sans-serif;
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-foam: var(--foam);
+}
+
+/* Dawn */
+:root {
+  --ink: #0f2836;
+  --ink-soft: #1f4152;
+  --line: rgb(15 40 54 / 0.16);
+  --foam: #f1f6f8;
+
+  --glass: rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2);
+  --glass-dense: rgb(255 255 255 / 0.76), rgb(255 255 255 / 0.62);
+  --glass-solid: #dce7ed;
+  --glass-edge: rgb(255 255 255 / 0.72);
+  --glass-shine: rgb(255 255 255 / 0.9);
+  --glass-shadow: rgb(15 40 54 / 0.5);
+
+  --sky: #bfd3e0, #dfe8ec 45%, #fbe6d6 85%;
+  --sun: #fffbf4;
+  --sun-halo: rgb(255 227 200 / 0.75);
+  --mist: 1;
+  --stars: 0;
+
+  --r0a: #c4d5e1; --r0b: #e9eff2;
+  --r1a: #a6bfd1; --r1b: #dce7ed;
+  --r2a: #82a5be; --r2b: #c6d8e3;
+  --r3a: #5c87a5; --r3b: #a3bfd1;
+  --r4a: #3b6786; --r4b: #7fa3bb;
+  --r5a: #22495f; --r5b: #3b6480;
+  --r6a: #143243; --r6b: #0f2836;
+}
+
+/* Moonlight */
+:root.dark {
+  --ink: #edf3f8;
+  --ink-soft: #bccbd7;
+  --line: rgb(220 235 250 / 0.18);
+
+  --glass: rgb(38 62 86 / 0.5), rgb(28 48 68 / 0.28);
+  --glass-dense: rgb(26 45 64 / 0.8), rgb(16 31 46 / 0.72);
+  --glass-solid: #1b2f42;
+  --glass-edge: rgb(214 232 250 / 0.24);
+  --glass-shine: rgb(226 240 255 / 0.4);
+  --glass-shadow: rgb(0 0 0 / 0.7);
+
+  --sky: #0a1423, #16273b 45%, #33475d 85%;
+  --sun: #f4f1e7;
+  --sun-halo: rgb(190 212 236 / 0.32);
+  --mist: 0.22;
+  --stars: 1;
+
+  --r0a: #2f455b; --r0b: #465d75;
+  --r1a: #26394e; --r1b: #3b5169;
+  --r2a: #1d2f42; --r2b: #30455b;
+  --r3a: #152535; --r3b: #25384c;
+  --r4a: #0f1c29; --r4b: #1b2b3b;
+  --r5a: #0a141e; --r5b: #12202d;
+  --r6a: #060d14; --r6b: #04090e;
+}
+
 html {
   overflow-y: scroll;
   color-scheme: light;
+  background: var(--r4b);
 }
 
 html.dark {
   color-scheme: dark;
 }
 
-html,
 body {
-  @apply size-full;
-}
-
-body {
-  @apply font-sans antialiased;
-  @apply flex flex-col;
-  @apply bg-stone-100 dark:bg-stone-900;
-  @apply text-black/50 dark:text-white/75;
+  @apply relative isolate flex min-h-svh flex-col;
+  @apply font-sans text-ink antialiased;
 }
 
 header {
-  @apply fixed top-0 left-0 right-0 z-50 py-5;
-  @apply bg-stone-100/75 dark:bg-stone-900/25;
-  @apply backdrop-blur-sm saturate-200;
+  @apply sticky top-4 z-50 mt-4 sm:top-6 sm:mt-6;
 }
 
 main {
-  @apply flex-1 py-32;
+  @apply flex-1;
 }
 
 footer {
-  @apply py-5 text-sm;
+  @apply pt-28 pb-9 text-lg text-foam;
+}
+
+a,
+button {
+  @apply outline-offset-4 focus-visible:outline-2 focus-visible:outline-current;
+}
+
+button {
+  @apply cursor-pointer;
+}
+
+.glass,
+.glass-dense {
+  background-image: linear-gradient(135deg, var(--pane));
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    0 32px 64px -28px var(--glass-shadow),
+    inset 0 1px 0 var(--glass-shine);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+
+.glass {
+  --pane: var(--glass);
+}
+
+.glass-dense {
+  --pane: var(--glass-dense);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-dense {
+    background: var(--glass-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-dense {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 article {
-  @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-  @apply prose-headings:font-semibold prose-p:font-serif;
-  @apply prose-headings:text-black prose-headings:dark:text-white;
+  @apply prose prose-lg max-w-full wrap-anywhere prose-headings:font-medium prose-img:mx-auto prose-img:rounded-2xl;
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--ink-soft);
+  --tw-prose-links: var(--ink);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--ink-soft);
+  --tw-prose-bullets: var(--ink-soft);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--line);
+  --tw-prose-captions: var(--ink-soft);
+  --tw-prose-code: var(--ink);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
 }
 
-@layer utilities {
-  article a {
-    @apply font-sans text-current underline underline-offset-2;
-    @apply decoration-black/15 dark:decoration-white/30;
-    @apply transition-colors duration-300 ease-in-out;
-  }
-  article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/25 dark:decoration-white/50;
-  }
+article > :first-child {
+  @apply mt-0;
+}
+
+article > :last-child {
+  @apply mb-0;
+}
+
+article table {
+  @apply block overflow-x-auto;
+}
+
+article a {
+  @apply decoration-1 underline-offset-4;
 }
 
 .animate {
-  @apply opacity-0 translate-y-3;
+  @apply translate-y-3 opacity-0;
   @apply transition-all duration-700 ease-out;
 }
 
 .animate.show {
-  @apply opacity-100 translate-y-0;
+  @apply translate-y-0 opacity-100;
 }
 
 html #back-to-top {
-  @apply opacity-0 pointer-events-none;
+  @apply pointer-events-none opacity-0;
 }
 
 html.scrolled #back-to-top {
-  @apply opacity-100 pointer-events-auto;
+  @apply pointer-events-auto opacity-100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate {
+    @apply translate-y-0 opacity-100 transition-none;
+  }
 }

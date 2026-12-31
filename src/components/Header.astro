@@ -1,33 +1,33 @@
 ---
 import Container from "@components/Container.astro";
-import Link from "@components/Link.astro";
 import { SITE } from "@consts";
+import { getPosts, getProjects } from "@lib/content";
+
+const links = [
+  { href: "/work", label: "Work", show: true },
+  { href: "/projects", label: "Projects", show: (await getProjects()).length > 0 },
+  { href: "/blog", label: "Writing", show: (await getPosts()).length > 0 },
+].filter((link) => link.show);
+
+const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
 ---
 
 <header>
   <Container>
-    <div class="flex flex-wrap gap-y-2 justify-between">
-      <Link href="/" underline={false}>
-        <div class="font-semibold">
-          {SITE.NAME}
-        </div>
-      </Link>
-      <nav class="flex gap-1">
-        <Link href="/blog">
-          blog
-        </Link>
-        <span>
-          {`/`}
-        </span>
-        <Link href="/work">
-          work
-        </Link>
-        <span>
-          {`/`}
-        </span>
-        <Link href="/projects">
-          projects
-        </Link>
+    <div class="glass-dense flex flex-wrap items-center justify-between gap-x-6 rounded-[30px] py-1.5 pr-3 pl-7">
+      <a href="/" class="flex min-h-11 items-center text-[21px] font-medium">{SITE.NAME}</a>
+      <nav aria-label="Main" class="flex text-lg">
+        {
+          links.map(({ href, label }) => (
+            <a
+              href={href}
+              aria-current={isCurrent(href) ? "page" : undefined}
+              class="flex min-h-11 items-center px-[clamp(6px,2vw,14px)] decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline"
+            >
+              {label}
+            </a>
+          ))
+        }
       </nav>
     </div>
   </Container>

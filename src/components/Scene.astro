@@ -1,0 +1,167 @@
+---
+import { FAR_RIDGES, NEAR_RIDGES, STARS } from "@lib/ridges";
+
+type Props = {
+  // Pin the scene to the window so long pages scroll over it.
+  fixed?: boolean;
+};
+
+const { fixed = false } = Astro.props;
+
+const layers = [
+  ...FAR_RIDGES.map((ridge) => ({ ...ridge, near: false, height: 1200 })),
+  ...NEAR_RIDGES.map((ridge) => ({ ...ridge, near: true, height: 400 })),
+];
+
+// Mist drifts in the valley in front of these ridges: distance down the far
+// ridges' box, and opacity.
+const mist: Record<number, { top: string; opacity: number }> = {
+  1: { top: "53%", opacity: 0.6 },
+  2: { top: "66%", opacity: 0.55 },
+  3: { top: "81%", opacity: 0.42 },
+};
+---
+
+<div class:list={["scene", { fixed }]} aria-hidden="true">
+  <svg class="stars" viewBox="0 0 1280 468" preserveAspectRatio="xMidYMin slice">
+    {STARS.map(([cx, cy, r, opacity]) => <circle {cx} {cy} {r} {opacity} />)}
+  </svg>
+  <div class="sun"></div>
+  {
+    layers.map(({ d, from, to, near, height }, i) => (
+      <>
+        <svg
+          class:list={["ridge", { near }]}
+          viewBox={`0 0 1280 ${height}`}
+          preserveAspectRatio="none"
+        >
+          <linearGradient id={`ridge-${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={from} y2={to}>
+            <stop offset="0" style={`stop-color: var(--r${i}a)`} />
+            <stop offset="1" style={`stop-color: var(--r${i}b)`} />
+          </linearGradient>
+          <path {d} fill={`url(#ridge-${i})`} />
+        </svg>
+        {mist[i] && (
+          <div
+            class="mist"
+            style={`top: calc(var(--far) * ${parseFloat(mist[i].top) / 100}); --o: ${mist[i].opacity}`}
+          />
+        )}
+      </>
+    ))
+  }
+</div>
+
+<style>
+  .scene {
+    --far: 1200px;
+    --near: 400px;
+    --sun-size: 172px;
+    --sun-x: 72.6%;
+    --sun-y: 372px;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(var(--sky)) top / 100% calc(var(--far) * 0.46) no-repeat var(--r4b);
+  }
+
+  .scene.fixed {
+    --far: max(77vh, 560px);
+    --near: max(26vh, 260px);
+    --sun-y: max(23vh, 170px);
+
+    position: fixed;
+  }
+
+  .stars,
+  .ridge {
+    position: absolute;
+    left: 50%;
+    width: max(100%, 1280px);
+    transform: translateX(-50%);
+  }
+
+  .stars {
+    top: 0;
+    height: calc(var(--far) * 0.39);
+    fill: #fff;
+    opacity: var(--stars);
+  }
+
+  .ridge {
+    top: 0;
+    height: var(--far);
+  }
+
+  .ridge.near {
+    top: auto;
+    bottom: 0;
+    height: var(--near);
+  }
+
+  .sun {
+    position: absolute;
+    left: var(--sun-x);
+    top: var(--sun-y);
+    width: 660px;
+    height: 660px;
+    margin: -330px 0 0 -330px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--sun) calc(var(--sun-size) / 2 - 1px), transparent calc(var(--sun-size) / 2)),
+      radial-gradient(closest-side, var(--sun-halo) 30%, transparent);
+  }
+
+  .mist {
+    position: absolute;
+    left: 50%;
+    width: 1300px;
+    height: 200px;
+    margin: -100px 0 0 -650px;
+    background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0.5) 45%, transparent);
+    opacity: calc(var(--o) * var(--mist));
+  }
+
+  :global(.dark) .scene {
+    --sun-size: 112px;
+  }
+
+  /* Text scrolls over the moon on these pages, so keep it dim. */
+  :global(.dark) .scene.fixed .sun {
+    opacity: 0.65;
+  }
+
+  @media (max-width: 640px) {
+    .scene,
+    :global(.dark) .scene {
+      --sun-size: 104px;
+      --sun-x: 80%;
+    }
+
+    .scene:not(.fixed) {
+      --sun-y: 424px;
+    }
+  }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .mist {
+      animation: drift 46s ease-in-out infinite alternate;
+    }
+
+    .mist:nth-of-type(odd) {
+      animation: drift 64s ease-in-out infinite alternate-reverse;
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateX(-170px);
+    }
+    to {
+      transform: translateX(170px);
+    }
+  }
+</style>

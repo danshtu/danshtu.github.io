@@ -1,27 +1,32 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { formatMonth } from "@lib/utils";
 
 type Props = {
   entry: CollectionEntry<"blog"> | CollectionEntry<"projects">;
+  // Second line. Defaults to the month for posts and the description for projects.
+  detail?: string;
 }
 
 const { entry } = Astro.props;
+const {
+  detail = entry.collection === "blog" ? formatMonth(entry.data.date) : entry.data.description,
+} = Astro.props;
 ---
 
-<a href={`/${entry.collection}/${entry.id}`} class="relative group flex flex-nowrap py-3 px-4 pr-10 rounded-lg border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-  <div class="flex flex-col flex-1 truncate">
-    <div class="font-semibold">
-      {entry.data.title}
-    </div>
-    <div class="text-sm">
-      {entry.data.description}
-    </div>
-  </div>
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
+<a href={`/${entry.collection}/${entry.id}`} class="group flex min-h-11 items-center justify-between gap-4 py-4">
+  <span class="flex min-w-0 flex-col gap-0.5">
+    <span class="text-[21px] leading-snug decoration-1 underline-offset-4 group-hover:underline">{entry.data.title}</span>
+    <span class="text-base text-ink-soft">{detail}</span>
+  </span>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
-    class="absolute top-1/2 right-2 -translate-y-1/2 size-5 stroke-2 fill-none stroke-current">
-    <line x1="5" y1="12" x2="19" y2="12" class="translate-x-3 group-hover:translate-x-0 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-in-out" />
-    <polyline points="12 5 19 12 12 19" class="-translate-x-1 group-hover:translate-x-0 transition-transform duration-300 ease-in-out" />
+    aria-hidden="true"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="size-5 shrink-0 fill-none stroke-current stroke-[1.5] transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
+  >
+    <path d="M5 12h14M13 6l6 6-6 6"></path>
   </svg>
 </a>

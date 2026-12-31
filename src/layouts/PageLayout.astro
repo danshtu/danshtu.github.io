@@ -2,14 +2,17 @@
 import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
+import Scene from "@components/Scene.astro";
 import { SITE } from "@consts";
 
 type Props = {
   title: string;
   description: string;
+  // Keep the mountains still while the page scrolls over them.
+  fixedScene?: boolean;
 };
 
-const { title, description } = Astro.props;
+const { title, description, fixedScene = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,6 +21,7 @@ const { title, description } = Astro.props;
     <Head title={`${title} | ${SITE.NAME}`} description={description} />
   </head>
   <body>
+    <Scene fixed={fixedScene} />
     <Header />
     <main>
       <slot />

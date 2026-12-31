@@ -29,8 +29,8 @@ const work = defineCollection({
   schema: z.object({
     company: z.string(),
     role: z.string(),
-    dateStart: z.coerce.date(),
-    dateEnd: z.string(),
+    dateStart: z.coerce.date().optional(),
+    dateEnd: z.string().optional(),
   }),
 });
 

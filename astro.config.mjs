@@ -12,30 +12,15 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: "Nimbus Sans L",
-      cssVariable: "--font-nimbus",
-      fallbacks: ["sans-serif"],
+      name: "Jost",
+      cssVariable: "--font-jost",
+      fallbacks: ["Century Gothic", "sans-serif"],
       options: {
         variants: [
           {
-            src: ["./src/assets/fonts/NimbusSansL-Bold.otf"],
-            weight: 400,
+            src: ["./src/assets/fonts/Jost-Variable.woff2"],
+            weight: "100 900",
             style: "normal",
-          },
-          {
-            src: ["./src/assets/fonts/NimbusSansL-BoldItalic.otf"],
-            weight: 400,
-            style: "italic",
-          },
-          {
-            src: ["./src/assets/fonts/NimbusSansL-Bold.otf"],
-            weight: 700,
-            style: "normal",
-          },
-          {
-            src: ["./src/assets/fonts/NimbusSansL-BoldItalic.otf"],
-            weight: 700,
-            style: "italic",
           },
         ],
       },

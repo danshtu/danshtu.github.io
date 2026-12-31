@@ -1,14 +1,14 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
+import PageTitle from "@components/PageTitle.astro";
 import ArrowCard from "@components/ArrowCard.astro";
+import { getPosts } from "@lib/content";
 import { BLOG } from "@consts";
 
-const data = (await getCollection("blog"))
-  .filter(post => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  
+const data = await getPosts();
+
 type Acc = {
   [year: string]: CollectionEntry<"blog">[];
 }
@@ -26,31 +26,30 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
 ---
 
 <PageLayout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <Container>
-    <div class="space-y-10">
-      <div class="animate font-semibold text-black dark:text-white">
-        Blog
-      </div>
-      <div class="space-y-4">
-        {years.map(year => (
-          <section class="animate space-y-4">
-            <div class="font-semibold text-black dark:text-white">
-              {year}
-            </div>
-            <div>
-              <ul class="flex flex-col gap-4">
-                {
-                  posts[year].map((post) => (
-                    <li>
-                      <ArrowCard entry={post}/>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-          </section>
-        ))}
-      </div>
+  <Container narrow>
+    <PageTitle>{BLOG.TITLE}</PageTitle>
+    <div class="flex flex-col gap-5">
+      {years.length === 0 && (
+        <p class="glass-dense animate rounded-[32px] px-[clamp(24px,5vw,40px)] py-8 text-xl">
+          No posts here yet.
+        </p>
+      )}
+      {years.map(year => (
+        <section class="glass-dense animate rounded-[32px] px-[clamp(24px,5vw,40px)] pt-8 pb-4">
+          <h2 class="text-lg font-medium">
+            {year}
+          </h2>
+          <ul class="mt-1.5 divide-y divide-line">
+            {
+              posts[year].map((post) => (
+                <li>
+                  <ArrowCard entry={post} detail={post.data.description} />
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      ))}
     </div>
   </Container>
 </PageLayout>
